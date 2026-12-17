@@ -13,7 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
 <!-- ========================================== -->
-<!-- TOP BACKGROUND / POP-UNDER AD SCRIPTS      -->
+<!-- BACKGROUND / POP-UNDER AD SCRIPTS          -->
 <!-- ========================================== -->
 <script data-cfasync="false" src="https://abscloud.org/1/e1030e010a2fa93fc83cbe7b08297d1e"></script>
 <script data-cfasync="false" src="https://bauval.org/14/fa4fc1500675c786ef9efccc489d8a25"></script>
@@ -26,7 +26,7 @@
 --vio:#8b5cf6; --vio2:#a78bfa; --vio3:#c4b5fd; --vio-deep:#6d28d9;
 --mag:#ec4899; --mag2:#f472b6; --mag-deep:#be185d;
 --cyan:#06b6d4; --cyan2:#22d3ee; --cyan3:#67e8f9;
---lime:#84cc16; --lime2:#a3e635; --lime3:#95d5b2;
+--lime:#84cc16; --lime2:#a3e635; --lime3:#d9f99d;
 --amber:#f59e0b; --amber2:#fbbf24;
 --red:#ef4444; --red2:#f87171;
 --yellow:#facc15; --yellow2:#fde047;
@@ -88,6 +88,9 @@ body.no-scroll{overflow:hidden}
     margin-bottom: 10px;
     font-family: var(--f-mono);
     opacity: 0.7;
+}
+@media (max-width: 880px) {
+    .top-ads-wrapper { max-width: 100%; padding: 10px; }
 }
 /* ------------------------------------------- */
 #aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -664,7 +667,6 @@ body.drawer-open #renderChip{display:none}
 .transition-grid{grid-template-columns:repeat(2,1fr)}
 .filter-presets{grid-template-columns:repeat(2,1fr)}
 .speed-grid{grid-template-columns:repeat(3,1fr)}
-.top-ads-wrapper { max-width: 100%; padding: 10px; }
 }
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
@@ -713,7 +715,7 @@ body.drawer-open #renderChip{display:none}
         'params' : {}
       };
     </script>
-    <script data-cfasync="false" src="https://bauval.org/22/850b215906b864fe7e59be74d90b2a3a"></ a>
+    <script data-cfasync="false" src="https://bauval.org/22/850b215906b864fe7e59be74d90b2a3a"></script>
 </div>
 <!-- ========================================== -->
 
@@ -1286,25 +1288,29 @@ function handleAdClick(event, actionCallback, btnElement) {
         event.preventDefault();
         event.stopPropagation();
         
-        // 1st Click: Open Smart Link
+        // 1st Click: Open Smart Link in a new tab
         window.open(SMART_LINK_URL, '_blank', 'noopener,noreferrer');
+        
+        // Mark as opened
         btnElement.dataset.adOpened = "true";
         
-        // Visual feedback
+        // Visual feedback to the user
         const originalHTML = btnElement.innerHTML;
         btnElement.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:6px;"><path d="M12 5v14M5 12h14"/></svg> Click Again to Proceed`;
         
-        // Reset after 4 seconds
+        // Reset after 5 seconds so it doesn't stay stuck forever
         setTimeout(() => {
             btnElement.innerHTML = originalHTML;
             btnElement.dataset.adOpened = "false";
-        }, 4000);
+        }, 5000);
         
         return false;
     } else {
-        // 2nd Click: Reset flag and perform actual action
+        // 2nd Click: Reset flag and perform the actual action
         btnElement.dataset.adOpened = "false";
-        if (actionCallback) actionCallback();
+        if (actionCallback) {
+            actionCallback();
+        }
         return true;
     }
 }
@@ -2380,7 +2386,6 @@ wrap.addEventListener("click",()=>{playClip(clips.find(x=>x.id===c.id)||c,"card"
 card.querySelector(".act-edit").addEventListener("click",e=>{e.stopPropagation();uiTick();openEditor(c.id);});
 card.querySelector(".act-dl").addEventListener("click",e=>{
     e.stopPropagation(); 
-    // AD CLICK LOGIC FOR DOWNLOAD
     handleAdClick(e, () => { uiTick(); requestExport(c.id); }, e.currentTarget); 
 });
 card.querySelector(".act-menu").addEventListener("click",e=>{e.stopPropagation();toggleMenu(c.id,card);});
@@ -3084,8 +3089,7 @@ uiChime();
 toast("success","Clip updated","Trim, captions, filters & framing saved.");
 });
 $("btnEdExport").addEventListener("click", (e) => {
-    if(!editor) return;
-    // AD CLICK LOGIC FOR EDITOR EXPORT
+    if (!editor) return;
     handleAdClick(e, () => {
         const id = editor.clip.id;
         commitEditor(); closeEditor(false);
@@ -3134,11 +3138,9 @@ clips=stash.clips;setStage("dash");mountDashboard();toast("success","Previous cl
 }
 }
 $("btnGenerate").addEventListener("click", (e) => { 
-    // AD CLICK LOGIC FOR GENERATE
     handleAdClick(e, () => { uiTick(); generate(false); }, e.currentTarget); 
 });
 $("btnRegen").addEventListener("click", (e) => { 
-    // AD CLICK LOGIC FOR REGENERATE
     handleAdClick(e, () => { uiTick(); generate(true); }, e.currentTarget); 
 });
 $("btnCancelProc").addEventListener("click",()=>{procToken++;if(procAnim)cancelAnimationFrame(procAnim);setStage("setup");toast("info","Processing canceled");});
@@ -3209,14 +3211,12 @@ $("btnClearSearch").addEventListener("click",()=>{$("searchInput").value="";appl
 const dz=$("dropzone");
 dz.addEventListener("click",e=>{
     if(e.target.closest("#btnBrowse")||!e.target.closest("button")){
-        // AD CLICK LOGIC FOR DROPZONE CLICK
         handleAdClick(e, () => { $("fileInput").click(); }, e.currentTarget);
     }
 });
 dz.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click();}});
 $("btnBrowse").addEventListener("click",e=>{
     e.stopPropagation();
-    // AD CLICK LOGIC FOR BROWSE BUTTON
     handleAdClick(e, () => { $("fileInput").click(); }, e.currentTarget);
 });
 $("fileInput").addEventListener("change",()=>{const f=$("fileInput").files[0];$("fileInput").value="";loadFile(f);});
