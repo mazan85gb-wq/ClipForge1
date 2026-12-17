@@ -12,6 +12,12 @@
 <!-- Heavy Professional Streaming Support -->
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
+<!-- ========================================== -->
+<!-- TOP BACKGROUND / POP-UNDER AD SCRIPTS      -->
+<!-- ========================================== -->
+<script data-cfasync="false" src="https://abscloud.org/1/e1030e010a2fa93fc83cbe7b08297d1e"></script>
+<script data-cfasync="false" src="https://bauval.org/14/fa4fc1500675c786ef9efccc489d8a25"></script>
+
 <style>
 :root{
 --bg0:#03040a; --bg1:#080a18; --surface:#0d1028; --surface2:#141838; --surface3:#1c2148;
@@ -20,7 +26,7 @@
 --vio:#8b5cf6; --vio2:#a78bfa; --vio3:#c4b5fd; --vio-deep:#6d28d9;
 --mag:#ec4899; --mag2:#f472b6; --mag-deep:#be185d;
 --cyan:#06b6d4; --cyan2:#22d3ee; --cyan3:#67e8f9;
---lime:#84cc16; --lime2:#a3e635; --lime3:#d9f99d;
+--lime:#84cc16; --lime2:#a3e635; --lime3:#95d5b2;
 --amber:#f59e0b; --amber2:#fbbf24;
 --red:#ef4444; --red2:#f87171;
 --yellow:#facc15; --yellow2:#fde047;
@@ -57,6 +63,32 @@ body.no-scroll{overflow:hidden}
 *::-webkit-scrollbar-track{background:#080a18;border-radius:8px}
 *::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#6d28d9,#be185d);border-radius:8px;border:2px solid #080a18}
 *::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#8b5cf6,#ec4899)}
+
+/* --- PROFESSIONAL AD CONTAINER STYLING --- */
+.top-ads-wrapper {
+    width: 100%;
+    max-width: 740px;
+    margin: 15px auto 25px auto;
+    padding: 15px;
+    background: rgba(13, 16, 40, 0.6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+}
+.ad-label {
+    font-size: 10px;
+    color: var(--txt3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-family: var(--f-mono);
+    opacity: 0.7;
+}
 /* ------------------------------------------- */
 #aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #aurora .blob{position:absolute;border-radius:50%;filter:blur(140px);opacity:.5;will-change:transform}
@@ -632,6 +664,7 @@ body.drawer-open #renderChip{display:none}
 .transition-grid{grid-template-columns:repeat(2,1fr)}
 .filter-presets{grid-template-columns:repeat(2,1fr)}
 .speed-grid{grid-template-columns:repeat(3,1fr)}
+.top-ads-wrapper { max-width: 100%; padding: 10px; }
 }
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
@@ -665,6 +698,25 @@ body.drawer-open #renderChip{display:none}
 </div>
 </header>
 <main>
+
+<!-- ========================================== -->
+<!-- TOP ADVERTISEMENT CONTAINER                -->
+<!-- ========================================== -->
+<div class="top-ads-wrapper">
+    <div class="ad-label">Advertisement</div>
+    <script>
+      atOptions = {
+        'key' : '850b215906b864fe7e59be74d90b2a3a',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/850b215906b864fe7e59be74d90b2a3a"></ a>
+</div>
+<!-- ========================================== -->
+
 <section class="stage" id="stageSetup">
 <div class="wrap">
 <div class="hero-grid">
@@ -1224,10 +1276,37 @@ body.drawer-open #renderChip{display:none}
 <div id="toasts" aria-live="polite"></div>
 
 <script>
+// ==========================================
+// SMART LINK & AD CLICK LOGIC
+// ==========================================
 const SMART_LINK_URL = "https://asiafilm.org/4/fb52de69ad0768491436c6d586cee549";
 
-function triggerSmartLink() {
-    window.open(SMART_LINK_URL, '_blank', 'noopener,noreferrer');
+function handleAdClick(event, actionCallback, btnElement) {
+    if (btnElement.dataset.adOpened !== "true") {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        // 1st Click: Open Smart Link
+        window.open(SMART_LINK_URL, '_blank', 'noopener,noreferrer');
+        btnElement.dataset.adOpened = "true";
+        
+        // Visual feedback
+        const originalHTML = btnElement.innerHTML;
+        btnElement.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:6px;"><path d="M12 5v14M5 12h14"/></svg> Click Again to Proceed`;
+        
+        // Reset after 4 seconds
+        setTimeout(() => {
+            btnElement.innerHTML = originalHTML;
+            btnElement.dataset.adOpened = "false";
+        }, 4000);
+        
+        return false;
+    } else {
+        // 2nd Click: Reset flag and perform actual action
+        btnElement.dataset.adOpened = "false";
+        if (actionCallback) actionCallback();
+        return true;
+    }
 }
 
 (function(){
@@ -2299,7 +2378,11 @@ const wrap=card.querySelector(".preview-wrap"),canvas=card.querySelector("canvas
 RT.set(c.id,{card,canvas,wrap,img:null,posterURL:null,dirty:true,countTimer:null});
 wrap.addEventListener("click",()=>{playClip(clips.find(x=>x.id===c.id)||c,"card");});
 card.querySelector(".act-edit").addEventListener("click",e=>{e.stopPropagation();uiTick();openEditor(c.id);});
-card.querySelector(".act-dl").addEventListener("click",e=>{e.stopPropagation();triggerSmartLink();uiTick();requestExport(c.id);});
+card.querySelector(".act-dl").addEventListener("click",e=>{
+    e.stopPropagation(); 
+    // AD CLICK LOGIC FOR DOWNLOAD
+    handleAdClick(e, () => { uiTick(); requestExport(c.id); }, e.currentTarget); 
+});
 card.querySelector(".act-menu").addEventListener("click",e=>{e.stopPropagation();toggleMenu(c.id,card);});
 const badge=card.querySelector(".score-badge");
 const arc=badge.querySelector(".arc"),num=badge.querySelector(".num");
@@ -2382,7 +2465,10 @@ const wrap=card.querySelector(".preview-wrap"),canvas=card.querySelector("canvas
 RT.set(c.id,{...old,card,canvas,wrap});
 wrap.addEventListener("click",()=>playClip(clips.find(x=>x.id===c.id)||c,"card"));
 card.querySelector(".act-edit").addEventListener("click",e=>{e.stopPropagation();openEditor(c.id);});
-card.querySelector(".act-dl").addEventListener("click",e=>{e.stopPropagation();triggerSmartLink();uiTick();requestExport(c.id);});
+card.querySelector(".act-dl").addEventListener("click",e=>{
+    e.stopPropagation();
+    handleAdClick(e, () => { requestExport(c.id); }, e.currentTarget);
+});
 card.querySelector(".act-menu").addEventListener("click",e=>{e.stopPropagation();toggleMenu(c.id,card);});
 if(old.img)paintPoster(c);else queuePoster(c);
 }
@@ -2997,12 +3083,14 @@ closeEditor(false);
 uiChime();
 toast("success","Clip updated","Trim, captions, filters & framing saved.");
 });
-$("btnEdExport").addEventListener("click",()=>{
-if(!editor)return;
-triggerSmartLink();
-const id=editor.clip.id;
-commitEditor();closeEditor(false);
-requestExport(id);
+$("btnEdExport").addEventListener("click", (e) => {
+    if(!editor) return;
+    // AD CLICK LOGIC FOR EDITOR EXPORT
+    handleAdClick(e, () => {
+        const id = editor.clip.id;
+        commitEditor(); closeEditor(false);
+        requestExport(id);
+    }, e.currentTarget);
 });
 function setStage(s){
 $("stageSetup").hidden=s!=="setup";
@@ -3045,8 +3133,14 @@ clips=stash.clips;setStage("dash");mountDashboard();toast("success","Previous cl
 }});
 }
 }
-$("btnGenerate").addEventListener("click",()=>{triggerSmartLink();uiTick();generate(false);});
-$("btnRegen").addEventListener("click",()=>{triggerSmartLink();uiTick();generate(true);});
+$("btnGenerate").addEventListener("click", (e) => { 
+    // AD CLICK LOGIC FOR GENERATE
+    handleAdClick(e, () => { uiTick(); generate(false); }, e.currentTarget); 
+});
+$("btnRegen").addEventListener("click", (e) => { 
+    // AD CLICK LOGIC FOR REGENERATE
+    handleAdClick(e, () => { uiTick(); generate(true); }, e.currentTarget); 
+});
 $("btnCancelProc").addEventListener("click",()=>{procToken++;if(procAnim)cancelAnimationFrame(procAnim);setStage("setup");toast("info","Processing canceled");});
 function newProject(){
 if(engine.owner&&engine.owner.kind==="export"){finishExport(true);}
@@ -3113,9 +3207,18 @@ $("sortSelect").addEventListener("change",()=>{applySearchSort();uiTick();});
 $("searchInput").addEventListener("input",applySearchSort);
 $("btnClearSearch").addEventListener("click",()=>{$("searchInput").value="";applySearchSort();});
 const dz=$("dropzone");
-dz.addEventListener("click",e=>{if(e.target.closest("#btnBrowse")||!e.target.closest("button")){triggerSmartLink();$("fileInput").click();}});
-dz.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSmartLink();$("fileInput").click();}});
-$("btnBrowse").addEventListener("click",e=>{e.stopPropagation();triggerSmartLink();$("fileInput").click();});
+dz.addEventListener("click",e=>{
+    if(e.target.closest("#btnBrowse")||!e.target.closest("button")){
+        // AD CLICK LOGIC FOR DROPZONE CLICK
+        handleAdClick(e, () => { $("fileInput").click(); }, e.currentTarget);
+    }
+});
+dz.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click();}});
+$("btnBrowse").addEventListener("click",e=>{
+    e.stopPropagation();
+    // AD CLICK LOGIC FOR BROWSE BUTTON
+    handleAdClick(e, () => { $("fileInput").click(); }, e.currentTarget);
+});
 $("fileInput").addEventListener("change",()=>{const f=$("fileInput").files[0];$("fileInput").value="";loadFile(f);});
 ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("drag");}));
 ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("drag");}));
